@@ -157,12 +157,12 @@
 ;; (refile)
 ;; (tasks)
 
-(global-set-key "\C-cp" 'diary)
-(global-set-key "\C-cr" 'research)
-(global-set-key "\C-ci" 'teaching)
-(global-set-key "\C-cw" 'admin)
-(global-set-key "\C-cg" 'home)
-(global-set-key "\C-ct" 'refile)
+;(global-set-key "\C-cp" 'diary)
+;(global-set-key "\C-cr" 'research)
+;(global-set-key "\C-ci" 'teaching)
+;(global-set-key "\C-cw" 'admin)
+;(global-set-key "\C-cg" 'home)
+;(global-set-key "\C-ct" 'refile)
 
 ;; (key-chord-define-global "--"
 ;;                          (lambda ()
@@ -413,6 +413,8 @@
 (global-set-key [f3] 'visual-fill-column-mode) 
 (global-set-key [f2] 'choose-csh2) 
 (global-set-key [f1] 'choose-csh1) 
+(global-set-key "\C-c \C-o" 'org-gtd-organize)
+
 
 (use-package bm
   :bind (("<C-f9>" . bm-toggle)
@@ -486,6 +488,7 @@
 
   (global-set-key "\C-cl" 'org-store-link)
   (global-set-key "\C-c \C-l" 'org-insert-link)
+
   (setq org-return-follows-link t)
 
   
@@ -507,3 +510,25 @@
    :map org-agenda-mode-map
    ("C-c ." . org-gtd-agenda-transient)))
 
+;;https://stackoverflow.com/questions/6997387/how-to-archive-all-the-done-tasks-using-a-single-command/27043756#27043756
+(defun org-archive-done-tasks ()
+  (interactive)
+  (org-map-entries
+   (lambda ()
+     (org-archive-subtree)
+     (setq org-map-continue-from (org-element-property :begin (org-element-at-point))))
+
+   "/DONE" 'tree))
+
+(with-eval-after-load 'org-gtd
+            (defun my-org-gtd-active-projects ()
+              "Show all active projects."
+              (interactive)
+              (org-gtd-view-show
+               '((name . "My Active Projects")
+                 (type . active-project)))))
+
+;; (global-set-key (kbd "M-d p") 'my-org-gtd-active-projects)
+;; (global-set-key (kbd "M-d o") 'org-gtd-organize)
+(keymap-global-set "C-c t a" 'my-org-gtd-active-projects)
+(keymap-global-set "C-c t o" 'org-gtd-organize)

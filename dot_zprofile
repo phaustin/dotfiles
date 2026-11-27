@@ -1,0 +1,7 @@
+# ~/.zprofile -> ~/repos/dotfiles/dot_zprofile
+# Read by login shells (Ghostty tabs and Terminal.app start login shells on macOS).
+
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+# Added by Docker Desktop
+export PATH="$PATH:$HOME/.docker/bin"

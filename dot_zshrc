@@ -1,0 +1,99 @@
+# ~/.zshrc -> ~/repos/dotfiles/dot_zshrc
+# Interactive zsh config.
+
+DOTFILES="$HOME/repos/dotfiles"
+
+# --- PATH (typeset -U drops duplicate entries) ------------------------------
+typeset -U path PATH
+path=(
+    "$HOME/.pixi/bin"
+    "$HOME/.local/bin"
+    "$HOME/Applications/quarto/bin"
+    "$HOME/.cargo/bin"
+    "$HOME/.ana/bin"
+    /usr/local/bin
+    $path
+)
+
+# --- history ----------------------------------------------------------------
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt EXTENDED_HISTORY SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE HIST_REDUCE_BLANKS
+
+# --- shell behaviour --------------------------------------------------------
+bindkey -e                       # emacs keybindings (same as bash's default)
+setopt INTERACTIVE_COMMENTS      # allow `# comments` at the prompt, as bash does
+setopt NO_BEEP
+[[ $TERM == dumb ]] && unsetopt zle   # Emacs M-x shell
+
+# --- completion -------------------------------------------------------------
+autoload -Uz compinit && compinit
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'   # case-insensitive
+zstyle ':completion:*' menu select
+command -v pixi >/dev/null && eval "$(pixi completion --shell zsh)"
+
+# --- directory stack helpers (from dot_bashrc_functions) ---------------------
+alias pd='pushd'
+alias d='dirs'
+s()  { pushd +"$1"; }
+dt() { popd +"$1"; }
+
+# --- exports, aliases, docker helpers ---------------------------------------
+source "$DOTFILES/dot_zsh_exports"
+source "$DOTFILES/docker_aliases.sh"
+
+# --- prompt: cwd, git branch, pixi workspace, conda env ---------------------
+#   ~/repos/e440_clouds [dev] (pixi:clouds)
+#   %
+__pixi_workspace() {
+    # Inside `pixi shell`: workspace, plus :env if not the default environment
+    local ws="${PIXI_PROJECT_NAME:-${PIXI_WORKSPACE_NAME:-}}"
+    if [[ -n $ws ]]; then
+        local env="${PIXI_ENVIRONMENT_NAME:-default}"
+        [[ $env == default ]] && print -rn -- "$ws" || print -rn -- "$ws:$env"
+        return
+    fi
+    # Otherwise: nearest enclosing pixi workspace (not activated), marked with ~
+    local dir=$PWD
+    while [[ -n $dir ]]; do
+        if [[ -f $dir/pixi.toml ]] || { [[ -f $dir/pyproject.toml ]] && grep -q '^\[tool\.pixi' "$dir/pyproject.toml" 2>/dev/null; }; then
+            print -rn -- "~${dir:t}"
+            return
+        fi
+        dir=${dir%/*}
+    done
+}
+
+__set_prompt() {
+    local branch pixi conda="" p
+    branch=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)
+    pixi=$(__pixi_workspace)
+    # pixi activation also sets CONDA_* vars, so skip conda when the env is pixi's
+    if [[ -n $CONDA_DEFAULT_ENV && $CONDA_DEFAULT_ENV != base \
+          && -z ${PIXI_PROJECT_NAME:-${PIXI_WORKSPACE_NAME:-}} \
+          && $CONDA_PREFIX != */.pixi/envs/* ]]; then
+        conda=$CONDA_DEFAULT_ENV
+    fi
+
+    p='%B%F{blue}%~%f%b'
+    [[ -n $branch ]] && p+=" %F{magenta}[${branch//\%/%%}]%f"
+    [[ -n $pixi ]]   && p+=" %F{yellow}(pixi:${pixi//\%/%%})%f"
+    [[ -n $conda ]]  && p+=" %F{green}(conda:${conda//\%/%%})%f"
+
+    if [[ -n $EMACS ]]; then
+        PROMPT="|Pr0mPT|%~|${p}"$'\n''%% '   # Emacs dirtrack (see emacs_init.el)
+    else
+        PROMPT="${p}"$'\n''%% '
+    fi
+}
+
+autoload -Uz add-zsh-hook
+dynp()   { add-zsh-hook precmd __set_prompt; }           # dynamic prompt (default)
+smallp() { add-zsh-hook -d precmd __set_prompt; PROMPT='%1~ %n@%m%% '; }
+oldp()   { add-zsh-hook -d precmd __set_prompt; PROMPT='%~ %n@%m%% '; }
+newp()   { add-zsh-hook -d precmd __set_prompt; PROMPT="$1 %1~> "; }
+dynp
+
+# --- machine-local / secret settings (not in the repo) ----------------------
+[[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"

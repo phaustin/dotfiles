@@ -1,3 +1,7 @@
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:/Users/phil/.docker/bin"
+# End of Docker Desktop section.
+
 set -m
 if [ -f $HOME/.bashrc ]; then
         source $HOME/.bashrc
@@ -22,3 +26,4 @@ fi
 unset __conda_setup
 # <<< conda initialize <<<
 
+eval "$(/opt/homebrew/bin/brew shellenv)"

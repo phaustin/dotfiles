@@ -163,3 +163,59 @@ parse_git_branch () {
 
 export PATH="${HOME}/.cargo/bin:${PATH}"
 
+
+# ---------------------------------------------------------------------------
+# Dynamic prompt: cwd, git branch, pixi workspace (and conda env if active)
+# Recomputed before every prompt via PROMPT_COMMAND.
+# Use smallp/oldp/gitp etc. to switch away; run `dynp` to switch back.
+# ---------------------------------------------------------------------------
+__pixi_workspace () {
+    # Active `pixi shell` / `pixi run`: show workspace:environment
+    local ws="${PIXI_PROJECT_NAME:-${PIXI_WORKSPACE_NAME:-}}"
+    if [[ -n $ws ]]; then
+        local env="${PIXI_ENVIRONMENT_NAME:-default}"
+        [[ $env == default ]] && printf '%s' "$ws" || printf '%s:%s' "$ws" "$env"
+        return
+    fi
+    # Otherwise: nearest enclosing pixi workspace (not activated), marked with ~
+    local dir=$PWD
+    while [[ -n $dir ]]; do
+        if [[ -f $dir/pixi.toml ]] || { [[ -f $dir/pyproject.toml ]] && grep -q '^\[tool\.pixi' "$dir/pyproject.toml" 2>/dev/null; }; then
+            printf '~%s' "${dir##*/}"
+            return
+        fi
+        dir=${dir%/*}
+    done
+}
+
+__set_prompt () {
+    local c_dir='\[\e[1;34m\]' c_git='\[\e[0;35m\]' c_pixi='\[\e[0;33m\]' c_conda='\[\e[0;32m\]' c_off='\[\e[0m\]'
+    local branch pixi conda=""
+    branch=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)
+    pixi=$(__pixi_workspace)
+    # pixi activation also sets CONDA_* vars, so skip conda when the env is pixi's
+    if [[ -n $CONDA_DEFAULT_ENV && $CONDA_DEFAULT_ENV != base \
+          && -z ${PIXI_PROJECT_NAME:-${PIXI_WORKSPACE_NAME:-}} \
+          && $CONDA_PREFIX != */.pixi/envs/* ]]; then
+        conda=$CONDA_DEFAULT_ENV
+    fi
+
+    local p="${c_dir}\w${c_off}"
+    [[ -n $branch ]] && p+=" ${c_git}[${branch}]${c_off}"
+    [[ -n $pixi ]]   && p+=" ${c_pixi}(pixi:${pixi})${c_off}"
+    [[ -n $conda ]]  && p+=" ${c_conda}(conda:${conda})${c_off}"
+
+    if [ -n "$EMACS" ]; then
+        PS1="|Pr0mPT|\w|${p}\n% "
+    else
+        PS1="${p}\n% "
+    fi
+}
+
+function dynp () { PROMPT_COMMAND=__set_prompt; }
+# other *p functions set a static PS1, so stop the dynamic one when they run
+for __f in smallp newp condap gitp oldp; do
+    eval "$(declare -f $__f | sed '1,2s/{/{ PROMPT_COMMAND=;/')"
+done
+unset __f
+dynp

@@ -1,0 +1,73 @@
+# Sourced by dot_zshrc: directory shortcuts and misc environment variables.
+# Copied from dot_bashrc_functions and dot_bashrc. Where both set a variable,
+# the dot_bashrc value is the one kept.
+# Keep secrets (API tokens) in ~/.zshrc.local instead, which is not in the repo.
+
+export LC_ALL=en_US.UTF-8
+export LANG=en_US.UTF-8
+export VISUAL=emacsclient
+export PYDEVD_DISABLE_FILE_VALIDATION=1
+export XTIDE_DEFAULT_LOCATION="Vancouver, British Columbia"
+export RSTUDIO_WHICH_R=/usr/local/bin/R
+export MATLAB_EXECUTABLE=/Applications/MATLAB_R2015b.app/bin/matlab
+export GISTY_DIR="$HOME/repos/gists"
+
+# --- current shortcuts (from dot_bashrc) ---
+export budget="$HOME/repos/financelib/docs/notebooks"
+export admin="$HOME/dropbox_link/phil_files/admin"
+export books="$HOME/dropbox_link/phil_files/books"
+export rm="$HOME/dropbox_link/phil_files/readmes"
+export or="$HOME/dropbox_link/phil_files/org"
+export fl="$HOME/repos/financelib"
+export bs="$HOME/Library/CloudStorage/Dropbox/statements"
+
+# --- older shortcuts (from dot_bashrc_functions) ---
+export e213_gradebook="birwin_gradebook.db"
+export dropbox_dir="$HOME/Nextcloud/e340_coursework"
+export numdocs="$HOME/repos/numeric_docs"
+export numlabs="$HOME/repos/numeric"
+export gtd="$HOME/Dropbox/org"
+export eold="$HOME/Dropbox/e340_coursework/e340_2017_fall"
+export e340f="$HOME/Dropbox/e340 FILES FOR CONNECT"
+export itunes="$HOME/Music/iTunes/iTunes Media/TV Shows"
+export kindle="$HOME/Library/Containers/com.amazon.Kindle/Data/Library/Application Support/Kindle/My Kindle Content"
+export e340code="$HOME/repos/e340repo"
+export oor="$HOME/ownCloud/org"
+export git="ssh://jcole@roc.eos.ubc.ca/users/phil/repos/feedbacks"
+export mac2=/Volumes/mac2/phil
+export stat="$HOME/repos/les_plots/stat_plot"
+export e14="$HOME/Dropbox/e340_2012/2014 - Fall"
+export e13="$HOME/repos/e340_2013wT2"
+export econ="$HOME/Dropbox/e340 FILES FOR CONNECT"
+export aweb="$HOME/repos/atsc301_web"
+export acode="$HOME/repos/a301_2014"
+export a405="$HOME/repos/atsc405_2018"
+export a405old="$HOME/repos/A405"
+export a405w="$HOME/repos/atsc405_docs"
+export a500="$HOME/repos/atsc500"
+export a500d="$HOME/repos/atsc500_docs"
+export a212="$HOME/repos/A212"
+export a212d="$HOME/repos/atsc212_docs"
+export a301="$HOME/repos/a301_code"
+export a301w="$HOME/repos/a301_web"
+export e213="$HOME/repos/eosc213"
+export e213s="$HOME/repos/eosc213_students"
+export e213n="$HOME/Nextcloud/213"
+export e213a="$HOME/repos/e213_assignments"
+export elisp="$HOME/repos/dotfiles/elisp"
+export a301o="$HOME/repos/a301_2016"
+export ecode="$HOME/repos/e340repo"
+export e582w="$HOME/repos/e582_web"
+export e582="$HOME/repos/e582_code"
+export e340g="$HOME/airwatch/Personal Content/EOSC 340 Student Info Share (Harris, Sara)"
+export ec="$HOME/repos/eoas_canvas/tests"
+export rg="$HOME/Nextcloud/e340_2018_spring/Exams/2018_Spring_Midterm_2_grades/raw_grades"
+export fg="$HOME/Nextcloud/e340_2018_spring/Grades/course_total"
+export course_dir="$HOME/Nextcloud/e340_2018_spring"
+export student_visible_dir="$HOME/Dropbox/e340 FILES FOR CONNECT"
+export ct="$HOME/Nextcloud/e340_2018_spring/Grades/course_total"
+
+# --- aliases ---
+alias cf='cd "$e340f"'
+alias dockerkill='docker rm -f $(docker ps -a -q)'
+alias sortenv="yq '.dependencies |= sort_by( select(tag == \"!!str\") //  (keys | .[0]) )' < environment.yml | sponge environment.yml"

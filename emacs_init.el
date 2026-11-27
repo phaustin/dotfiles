@@ -107,45 +107,45 @@
 
 (defun home ()
    (interactive)
-   (find-file "~/Dropbox/phil_files/org/home.org")
+   (find-file "~/gdrive/org/home.org")
 )
 
 (defun diary ()
    (interactive)
-   (find-file "~/Dropbox/phil_files/org/diary.org")
+   (find-file "~/gdrive/org/diary.org")
 )
 
 
 (defun research ()
    (interactive)
-   (find-file "~/Dropbox/phil_files/org/research.org")
+   (find-file "~/gdrive/org/research.org")
 )
 
 (defun refile ()
    (interactive)
-   (find-file "~/Dropbox/phil_files/org/refile.org")
+   (find-file "~/gdrive/org/refile.org")
 )
 
 
 (defun teaching ()
    (interactive)
-   (find-file "~/Dropbox/phil_files/org/teaching.org")
+   (find-file "~/gdrive/org/teaching.org")
 )
 
 (defun admin ()
    (interactive)
-   (find-file "~/Dropbox/phil_files/org/admin.org")
+   (find-file "~/gdrive/org/admin.org")
 )
 
 
 (defun personal ()
    (interactive)
-   (find-file "~/Dropbox/phil_files/org/personal.org")
+   (find-file "~/gdrive/org/personal.org")
 )
 
 (defun tasks ()
   (interactive)
-  (find-file "~/Dropbox/phil_files/org/tasks.org")
+  (find-file "~/gdrive/org/tasks.org")
   )
 
 
@@ -296,7 +296,7 @@
 ;; ;;  '(nil nil t)
 ;; ;;  '(package-selected-packages
 ;; ;;    '(corfu tempel zenburn-theme yaml-mode yagist web-mode visual-fill-column use-package toml-mode thingatpt+ simpleclip ripgrep rg pelican-mode pdf-tools ox-gfm orglink orgit org-toodledo org-journal org-gcal offlineimap mu4e-maildirs-extension mic-paren matlab-mode material-theme markdown-mode lorem-ipsum json-navigator json-mode indent-tools helm-descbinds grip-mode frame-cmds flymake-json flymake-jslint filladapt fill-column-indicator exec-path-from-shell elpy dired-single dired-narrow desktop+ cpputils-cmake cmake-mode browse-kill-ring bm auto-package-update auto-complete anti-zenburn-theme))
-;; ;;  '(tempel-path "~/Dropbox/phil_files/emacs/snippets/*eld")
+;; ;;  '(tempel-path "~/gdrive/phil_files/emacs/snippets/*eld")
 ;; ;;  '(warning-suppress-types
 ;; ;;    '(((package reinitialization))
 ;; ;;      ((package reinitialization)))))
@@ -464,7 +464,7 @@
   ;; Suppress upgrade warnings (must be set before package loads)
   (setq org-gtd-update-ack "4.0.0")
   ;; Where org-gtd will keep its files (defaults to ~/gtd/)
-  (setq org-gtd-directory "~/Dropbox/phil_files/org")
+  (setq org-gtd-directory "~/gdrive/org")
 
   :custom
   ;; Configure TODO keyword states (options like "TODO(t)" or "DONE(d!)" are fine)

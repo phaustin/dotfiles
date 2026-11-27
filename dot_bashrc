@@ -12,12 +12,12 @@ function con()
 }
 
 export budget="${HOME}/repos/financelib/docs/notebooks"
-export admin="${HOME}/Dropbox/phil_files/admin"
-export books="${HOME}/Dropbox/phil_files/books"
-export rm="${HOME}/Dropbox/phil_files/readmes"
-export or="${HOME}/Dropbox/phil_files/org"
+export admin="${HOME}/dropbox_link/phil_files/admin"
+export books="${HOME}/dropbox_link/phil_files/books"
+export rm="${HOME}/dropbox_link/phil_files/readmes"
+export or="${HOME}/dropbox_link/phil_files/org"
 export fl="${HOME}/repos/financelib"
-export bs="${HOME}/Dropbox/statements"
+export bs="${HOME}/Library/CloudStorage/Dropbox/statements"
 #echo "through .bashrc"
 export CARGO_HOME=${HOME}/.cargo
 export RUSTUP_HOME=${HOME}/.rustup
@@ -31,3 +31,5 @@ export PATH="${HOME}/Applications/quarto/bin:$PATH"
 . "$HOME/.cargo/env"
 export PATH="/Users/phil/.pixi/bin:$PATH"
 eval "$(pixi completion --shell bash)"
+
+export PATH="/Users/phil/.ana/bin:$PATH"

@@ -1,6 +1,6 @@
 # ~/.zshenv -> ~/repos/dotfiles/dot_zshenv
 # Read by every zsh (including scripts), so keep this minimal.
 
-. "$HOME/.cargo/env"
+[[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
 export CARGO_HOME="$HOME/.cargo"
 export RUSTUP_HOME="$HOME/.rustup"

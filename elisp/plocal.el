@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t; -*-
 ;; These are a bunch of emacs lisp routines used locally in the
 ;; geography department to set up keybindings and the like
 

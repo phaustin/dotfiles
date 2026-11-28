@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t; -*-
 ;; require package
 (require 'package)
 
@@ -28,7 +29,7 @@
 ;;   (package-install 'use-package))
 ;
 ; loop over config files and load
-;
+                                        ;
 (setq relative-config-dir "~/repos/dotfiles/elisp/")
 (setq setup-files-dir "config/")
 (setq dot-files 
@@ -386,7 +387,7 @@
 
 
 (require 'flyspell)
-(setq ispell-program-name "/usr/bin/ispell")
+(setq ispell-program-name "/opt/homebrew/bin/ispell")
 
 (when (memq window-system '(mac ns))
   (setq ispell-program-name "/opt/homebrew/bin/aspell"))
@@ -532,3 +533,4 @@
 ;; (global-set-key (kbd "M-d o") 'org-gtd-organize)
 (keymap-global-set "C-c t a" 'my-org-gtd-active-projects)
 (keymap-global-set "C-c t o" 'org-gtd-organize)
+(load-theme 'modus-vivendi t)

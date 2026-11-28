@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t; -*-
 ;;http://cachestocaches.com/2015/8/getting-started-use-package/
 (use-package tex
   :ensure auctex

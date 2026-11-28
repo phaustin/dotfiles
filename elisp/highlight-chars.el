@@ -1,4 +1,4 @@
-;;; highlight-chars.el --- Highlight specified sets of characters, including whitespace.
+;;; highlight-chars.el --- Highlight specified sets of characters, including whitespace.  -*- lexical-binding: t; -*-
 ;;
 ;; Filename: highlight-chars.el
 ;; Description: Highlight specified sets of characters, including whitespace.

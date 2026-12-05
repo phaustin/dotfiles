@@ -21,6 +21,25 @@
 ;; needed for dirtrack prompt in .bashrc
 ;;
 (setenv "EMACS" "TRUE")
+;;
+;; Emacs.app launched from the Dock/Finder doesn't inherit the shell
+;; environment, so copy PATH plus every variable exported in
+;; dot_zsh_exports from an interactive login zsh.
+;;
+(when (memq window-system '(mac ns))
+  (require 'exec-path-from-shell)
+  (setq exec-path-from-shell-arguments '("-l" "-i")    ; -i so ~/.zshrc is read
+        exec-path-from-shell-check-startup-files nil)  ; ...and don't warn about it
+  (setq exec-path-from-shell-variables
+        (append '("PATH" "MANPATH")
+                (with-temp-buffer
+                  (insert-file-contents "~/repos/dotfiles/dot_zsh_exports")
+                  (let (vars)
+                    (while (re-search-forward
+                            "^export \\([A-Za-z_][A-Za-z0-9_]*\\)=" nil t)
+                      (push (match-string 1) vars))
+                    (nreverse vars)))))
+  (exec-path-from-shell-initialize))
 ;; https://emacs.stackexchange.com/questions/74289/emacs-28-2-error-in-macos-ventura-image-type-invalid-image-type-svg
 (setq image-types (cons 'svg image-types))
 ;; ;; Bootstrap `use-package'

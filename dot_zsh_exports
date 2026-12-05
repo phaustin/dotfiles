@@ -20,6 +20,7 @@ export rm="$HOME/dropbox_link/phil_files/readmes"
 export or="$HOME/dropbox_link/phil_files/org"
 export fl="$HOME/repos/financelib"
 export bs="$HOME/Library/CloudStorage/Dropbox/statements"
+export db="$HOME/Library/CloudStorage/Dropbox"
 
 # --- older shortcuts (from dot_bashrc_functions) ---
 export e213_gradebook="birwin_gradebook.db"

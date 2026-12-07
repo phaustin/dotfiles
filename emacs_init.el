@@ -55,7 +55,7 @@
       (mapcar (lambda (item) (concat relative-config-dir setup-files-dir item))
            (list "setup-auctex.el"
                  ;;filladapt, highlight-region, plocal, browse-kiil-ring, highlight-chars
-                 ;;browse-url, gist, magit, elpy
+                 ;;browse-url, gist, magit, python
                  "setup-small.el"
                  ;; os specific 
                  "setup-os.el"
@@ -292,7 +292,9 @@
 (show-paren-mode 1)
 
 
-(server-start)
+(require 'server)
+(unless (server-running-p)
+  (server-start))
 
 (setq auto-mode-alist (cons '("\\.txt\\'" . text-mode) auto-mode-alist))
 
@@ -454,10 +456,10 @@
  ;; If there is more than one, they won't work right.
  '(org-agenda-files nil)
  '(package-selected-packages
-   '(auctex-latexmk auto-complete auto-package-update bm browse-kill-ring corfu deadgrep desktop+
-                    dired-single elpy exec-path-from-shell filladapt flymake-json json-mode
-                    json-navigator json-reformat magit markdown-mode org org-gtd org-journal
-                    osx-browse ox-gfm rg ripgrep tempel use-package visual-fill-column yaml-mode)))
+   '(auctex auto-package-update bm browse-kill-ring corfu deadgrep desktop+
+            exec-path-from-shell filladapt flymake-json json-mode
+            json-navigator magit markdown-mode org org-gtd org-journal
+            ox-gfm rg tempel use-package visual-fill-column yaml-mode)))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.

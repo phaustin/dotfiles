@@ -24,11 +24,9 @@
 ;;   (rg-enable-default-bindings)
 ;;   :ensure t)
 
-(use-package dired-single
-  :ensure t)
-
-(use-package auto-complete
-  :ensure t)
+;; built-in replacement for dired-single: reuse one dired buffer when moving
+;; between directories
+(setq dired-kill-when-opening-new-dired-buffer t)
 
 (use-package highlight-region
   :load-path "~/repos/dotfiles/elisp")
@@ -59,13 +57,9 @@
 (use-package json-navigator
   :ensure t)
 
-(use-package json-reformat
-  :ensure t)
+;; json-reformat replaced by built-in json-pretty-print / json-pretty-print-buffer
 
 (use-package yaml-mode
-  :ensure t)
-
-(use-package company
   :ensure t)
 
 
@@ -80,11 +74,6 @@
   (add-hook 'font-lock-mode-hook 'hc-highlight-tabs)
   (hc-toggle-highlight-trailing-whitespace)) 
 
-
-;; (use-package company
-;;   :ensure t
-;;   :config
-;;   (add-hook 'after-init-hook 'global-company-mode))
 
 ;; (use-package gist
 ;;   :ensure t)
@@ -105,41 +94,41 @@
   (add-hook 'json-mode-hook 'flymake-json-load))
 
 
-;;http://emacs.stackexchange.com/questions/10065/how-can-i-defer-loading-elpy-using-use-package
-
-(use-package elpy
-  :ensure t
-  :init (with-eval-after-load 'python (elpy-enable))
-  :commands elpy-enable
+;; built-in python-mode: ipython shell and pyflakes from the active conda env
+(use-package python
+  :ensure nil
+  :defer t
   :config
-  (setq elpy-rpc-backend "jedi")
-  (setq elpy-rpc-timeout 5)
-  (add-hook 'elpy-mode-hook (lambda () (highlight-indentation-mode -1)))
-  ;; (progn
-  ;;   (setq elpy-rpc-backend "jedi"
-  ;;         elpy-rpc-project-specific 't)
-  ;;   (when (fboundp 'flycheck-mode)
-  ;;     (setq elpy-modules (delete 'elpy-module-flymake elpy-modules))))
-  ;;(setq elpy-interactive-python-command "/Users/phil/bin/ipyelpy.sh")
   (setq conda_prefix (getenv "CONDA_PREFIX"))
-  ;; (if conda_prefix nil
-  ;;     (setq conda_prefix "/Users/phil/a50037/envs/a500try2"))
   (if conda_prefix nil
       (setq conda_prefix (getenv "CONDA_DEFAULT")))
-  (setq python_path (format "%s/bin/python" conda_prefix))
   (setq ipython_path (format "%s/bin/ipython" conda_prefix))
   (setq pyflakes_path (format "%s/bin/pyflakes" conda_prefix))
   (setq python-shell-interpreter ipython_path
         python-shell-interpreter-args "--simple-prompt --matplotlib")
-  (setq elpy-syntax-check-command (format "%s/bin/pyflakes" conda_prefix))
-  (setq elpy-rpc-python-command python_path)
-  (setq python-check-command (expand-file-name pyflakes_path))
-  (setq elpy-modules (delq 'elpy-module-company elpy-modules)))
+  (setq python-check-command (expand-file-name pyflakes_path)))
 
-;(key-chord-define-global "el" 'elpy-shell-switch-to-shell)
-;(key-chord-define-global "eb" 'elpy-shell-switch-to-buffer)
-(elpy-enable)
-;(pyvenv-activate (expand-file-name "/Users/phil/a50037/envs/a500try2/bin"))
+;; eglot (built in) with pyright for python: completion (shown by corfu),
+;; go-to-definition (M-.), docs (eldoc), and type-check diagnostics via flymake.
+;; needs pyright-langserver on PATH: npm install -g pyright
+(use-package eglot
+  :ensure nil
+  :defer t
+  :hook ((python-mode python-ts-mode) . eglot-ensure)
+  :bind (:map eglot-mode-map
+              ("C-c r" . eglot-rename)
+              ("C-c a" . eglot-code-actions)
+              ("C-c f" . eglot-format)
+              ("C-c d" . flymake-show-buffer-diagnostics)
+              ("M-n" . flymake-goto-next-error)
+              ("M-p" . flymake-goto-prev-error))
+  :config
+  (add-to-list 'eglot-server-programs
+               '((python-mode python-ts-mode) . ("pyright-langserver" "--stdio")))
+  ;; shut down the server when the last python buffer of a project is closed
+  (setq eglot-autoshutdown t)
+  ;; don't log every JSON-RPC message (big speedup)
+  (setq eglot-events-buffer-config '(:size 0 :format full)))
 
 ;; Configure Tempel
 ;; https://github.com/minad/corfu
@@ -225,11 +214,8 @@
 ;; (auto-package-update-now)
 
 
-(use-package ripgrep
-  :ensure t
-  :config
-  ;; Create shorter aliases
-  (defalias 'rip 'ripgrep-regexp))
+;; ripgrep.el is archived; M-x rip now runs rg.el's search (rg is set up in emacs_init.el)
+(defalias 'rip 'rg)
 
 
 

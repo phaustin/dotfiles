@@ -57,7 +57,9 @@
                  ;;filladapt, highlight-region, plocal, browse-kiil-ring, highlight-chars
                  ;;browse-url, gist, magit, python
                  "setup-small.el"
-                 ;; os specific 
+                 ;; ruff lint (flymake) and format (C-c f) for python
+                 "setup-ruff.el"
+                 ;; os specific
                  "setup-os.el"
                  )))
 (dolist (file dot-files) (load-file file))

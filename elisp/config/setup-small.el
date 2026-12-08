@@ -12,9 +12,11 @@
 ;(key-chord-mode 1)
 ;ey-chord-two-keys-delay 0.03)
 
+;; gfm-mode (GitHub-flavored, derived from markdown-mode) for .md files:
+;; underscores inside words like find_esat are not read as italics
 (use-package markdown-mode
   :ensure t
-)
+  :mode ("\\.md\\'" . gfm-mode))
 
 (use-package filladapt
   :ensure t
@@ -88,11 +90,14 @@
   (global-set-key (kbd "C-x g") 'magit-status))
 
 
-(use-package flymake-json
-  :ensure t
-  :config
-  (add-hook 'json-mode-hook 'flymake-json-load))
-
+;; use tree-sitter python-ts-mode when the python grammar is installed, else
+;; plain python-mode.  install the grammar once per machine with
+;;   M-x treesit-install-language-grammar RET python RET
+;; hooks for both modes should go on python-base-mode-hook.
+(when (and (fboundp 'treesit-available-p)
+           (treesit-available-p)
+           (treesit-language-available-p 'python))
+  (add-to-list 'major-mode-remap-alist '(python-mode . python-ts-mode)))
 
 ;; built-in python-mode: ipython shell and pyflakes from the active conda env
 (use-package python
@@ -111,20 +116,27 @@
 ;; eglot (built in) with pyright for python: completion (shown by corfu),
 ;; go-to-definition (M-.), docs (eldoc), and type-check diagnostics via flymake.
 ;; needs pyright-langserver on PATH: npm install -g pyright
+;; json and yaml buffers also get eglot, for syntax (and yaml schema) errors
+;; via flymake; eglot already knows these servers, which need to be on PATH:
+;;   /opt/homebrew/bin/npm install -g vscode-langservers-extracted yaml-language-server
+;; (use homebrew's npm: with a pixi env active, npm -g installs into that env)
 (use-package eglot
   :ensure nil
   :defer t
-  :hook ((python-mode python-ts-mode) . eglot-ensure)
+  :hook (((python-mode python-ts-mode) . eglot-ensure)
+         ((json-mode json-ts-mode yaml-mode yaml-ts-mode) . eglot-ensure))
   :bind (:map eglot-mode-map
               ("C-c r" . eglot-rename)
               ("C-c a" . eglot-code-actions)
-              ("C-c f" . eglot-format)
               ("C-c d" . flymake-show-buffer-diagnostics)
               ("M-n" . flymake-goto-next-error)
               ("M-p" . flymake-goto-prev-error))
   :config
   (add-to-list 'eglot-server-programs
                '((python-mode python-ts-mode) . ("pyright-langserver" "--stdio")))
+  ;; the json server reports nothing until the client turns validation on
+  (setq-default eglot-workspace-configuration
+                '(:json (:validate (:enable t))))
   ;; shut down the server when the last python buffer of a project is closed
   (setq eglot-autoshutdown t)
   ;; don't log every JSON-RPC message (big speedup)

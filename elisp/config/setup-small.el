@@ -135,8 +135,10 @@
   (add-to-list 'eglot-server-programs
                '((python-mode python-ts-mode) . ("pyright-langserver" "--stdio")))
   ;; the json server reports nothing until the client turns validation on
+  ;; rust-analyzer: show clippy lints instead of plain cargo check
   (setq-default eglot-workspace-configuration
-                '(:json (:validate (:enable t))))
+                '(:json (:validate (:enable t))
+                  :rust-analyzer (:check (:command "clippy"))))
   ;; shut down the server when the last python buffer of a project is closed
   (setq eglot-autoshutdown t)
   ;; don't log every JSON-RPC message (big speedup)

@@ -59,6 +59,8 @@
                  "setup-small.el"
                  ;; ruff lint (flymake) and format (C-c f) for python
                  "setup-ruff.el"
+                 ;; rust-ts-mode with eglot/rust-analyzer, cargo (C-c C-c)
+                 "setup-rust.el"
                  ;; os specific
                  "setup-os.el"
                  )))

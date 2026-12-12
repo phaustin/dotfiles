@@ -1,3 +1,7 @@
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:/Users/phil/.docker/bin"
+# End of Docker Desktop section.
+
 # ~/.zprofile -> ~/repos/dotfiles/dot_zprofile
 # Read by login shells (Ghostty tabs and Terminal.app start login shells on macOS).
 

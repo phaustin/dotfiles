@@ -458,8 +458,8 @@
  ;; If there is more than one, they won't work right.
  '(org-agenda-files nil)
  '(package-selected-packages
-   '(auctex auto-package-update bm browse-kill-ring corfu deadgrep desktop+
-            exec-path-from-shell filladapt flymake-json json-mode
+   '(auctex auto-package-update bm browse-kill-ring cdlatex corfu deadgrep desktop+
+            edit-indirect exec-path-from-shell math-preview filladapt flymake-json json-mode
             json-navigator magit markdown-mode org org-gtd org-journal
             ox-gfm rg tempel use-package visual-fill-column yaml-mode)))
 (custom-set-faces
@@ -478,6 +478,41 @@
 
 (with-eval-after-load 'markdown-mode
   (define-key markdown-mode-map (kbd "C-c C-l") 'org-insert-link))
+
+;; ---- MyST markdown + math ----
+(use-package markdown-mode
+  :ensure t
+  :mode ("\\.md\\'" . markdown-mode)
+  :init (setq-default markdown-enable-math t)
+  ;; Bind here, not in math-preview's block: there use-package waits for
+  ;; math-preview to load before binding, which never happens.
+  :bind (:map markdown-mode-map
+         ("C-c m p" . math-preview-at-point)
+         ("C-c m a" . math-preview-all)
+         ("C-c m c" . math-preview-clear-all)
+         ("C-c m e" . edit-indirect-region))
+  :config
+  ;; C-c ' inside ```{code-cell} / ```{math} fences
+  (add-to-list 'markdown-code-lang-modes '("{code-cell}" . python-mode))
+  (add-to-list 'markdown-code-lang-modes '("{math}" . latex-mode)))
+
+(use-package cdlatex            ; texmathp comes from AUCTeX
+  :ensure t
+  :hook (markdown-mode . turn-on-cdlatex)
+  :init
+  (setq cdlatex-math-symbol-prefix ?\;   ; keep ` free for MyST roles/fences
+        cdlatex-sub-super-scripts-outside-math-mode nil)
+  :config
+  (define-key cdlatex-mode-map (kbd "TAB") nil)) ; keep markdown TAB cycling
+
+(use-package edit-indirect      ; select a $$ block, C-c m e -> latex-mode buffer
+  :ensure t
+  :init (setq edit-indirect-guess-mode-function
+              (lambda (&rest _) (latex-mode))))
+
+(use-package math-preview       ; needs: npm install -g git+https://gitlab.com/matsievskiysv/math-preview
+  :ensure t
+  :commands (math-preview-at-point math-preview-all math-preview-clear-all))
 
 
 (use-package org-gtd

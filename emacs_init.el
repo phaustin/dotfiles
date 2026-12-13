@@ -63,6 +63,8 @@
                  "setup-rust.el"
                  ;; os specific
                  "setup-os.el"
+                 ;; flyspell + aspell, keys on F8, skip markdown math
+                 "setup-spell.el"
                  )))
 (dolist (file dot-files) (load-file file))
 
@@ -339,19 +341,8 @@
 ;; ;; 	  (switch-to-buffer nil)
 ;; ;; 	(other-window 1)))
 
-;; easy spell check
+;; spell check keys are in elisp/config/setup-spell.el
 (global-set-key (kbd "C-<f8>") 'fill-paragraph)
-(global-set-key (kbd "<f8>") 'ispell-word)
-(global-set-key (kbd "C-S-<f8>") 'flyspell-mode)
-(global-set-key (kbd "C-M-<f8>") 'flyspell-buffer)
-(global-set-key (kbd "C-<f8>") 'flyspell-check-previous-highlighted-word)
-(defun flyspell-check-next-highlighted-word ()
-  "Custom function to spell check next highlighted word"
-  (interactive)
-  (flyspell-goto-next-error)
-  (ispell-word)
-  )
-(global-set-key (kbd "M-<f8>") 'flyspell-check-next-highlighted-word)
 
 
 ;https://www.masteringemacs.org/article/evaluating-elisp-emacs
@@ -411,12 +402,6 @@
 ;; ;; ;;     (setq cua-keep-region-after-copy t) ;; Standard Windows behaviour
 
 
-(require 'flyspell)
-(setq ispell-program-name "/opt/homebrew/bin/ispell")
-
-(when (memq window-system '(mac ns))
-  (setq ispell-program-name "/opt/homebrew/bin/aspell"))
-(flyspell-mode +1)
 
 
 
@@ -432,7 +417,7 @@
 
 (select-keys) ; choose-a-buffer for keys f3 and f9-f12
 
-(global-set-key [f8] 'org-mode)
+
 (global-set-key [f7] 'org-toggle-link-display)
 (global-set-key [f6] 'auto-fill-mode) 
 (global-set-key (kbd "<f5>") #'deadgrep)
@@ -593,4 +578,5 @@
 ;; (global-set-key (kbd "M-d o") 'org-gtd-organize)
 (keymap-global-set "C-c t a" 'my-org-gtd-active-projects)
 (keymap-global-set "C-c t o" 'org-gtd-organize)
+(setq modus-themes-common-palette-overrides '((cursor red)))
 (load-theme 'modus-vivendi t)

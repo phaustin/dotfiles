@@ -1,0 +1,11 @@
+window-save-state = always
+
+# Keep titles set by `task` (see ~/.zshrc) from being overwritten at each prompt
+shell-integration-features = no-title
+
+# Cmd+Ctrl+T from any app: bring Ghostty windows to the front, or hide them
+# (needs Accessibility permission in System Settings)
+keybind = global:cmd+ctrl+t=toggle_visibility
+
+# Option key acts as Meta (for emacs -nw: M-x, etc.)
+macos-option-as-alt = true

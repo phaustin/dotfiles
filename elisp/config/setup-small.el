@@ -120,6 +120,12 @@
 ;; via flymake; eglot already knows these servers, which need to be on PATH:
 ;;   /opt/homebrew/bin/npm install -g vscode-langservers-extracted yaml-language-server
 ;; (use homebrew's npm: with a pixi env active, npm -g installs into that env)
+;; keep pixi environments out of projects that aren't git repos (project.el
+;; only uses .gitignore under git): otherwise pyright's "watch **" request
+;; makes eglot watch every folder in .pixi (thousands), and the server dies
+(dolist (dir '(".pixi" ".ipynb_checkpoints"))
+  (add-to-list 'vc-directory-exclusion-list dir))
+
 (use-package eglot
   :ensure nil
   :defer t

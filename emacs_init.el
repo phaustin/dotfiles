@@ -10,7 +10,7 @@
 ;; (add-to-list 'package-archives
 ;;              '("melpa" . "http://melpa.milkbox.net/packages/"))
 
-(package-refresh-contents)
+;;(package-refresh-contents)
 
 ;; Initialise packages
 ;(package-initialize)

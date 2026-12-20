@@ -134,6 +134,9 @@ Return ruff's output, or nil if ruff failed."
   "Add ruff to flymake in this buffer, next to eglot's pyright diagnostics."
   (when (and (derived-mode-p 'python-base-mode)
              (executable-find ruff-executable))
+    ;; ruff replaces python-mode's own pyflakes backend, which fails with
+    ;; "Cannot find a suitable checker" wherever pyflakes isn't installed
+    (remove-hook 'flymake-diagnostic-functions #'python-flymake t)
     (add-hook 'flymake-diagnostic-functions #'ruff-flymake nil t)
     (flymake-mode 1)))
 

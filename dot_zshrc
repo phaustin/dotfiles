@@ -111,7 +111,9 @@ dynp
 # --- ghostty: per-task window color and title -------------------------------
 #   task <color|#hex> <title>     reset: task off
 # Needs `shell-integration-features = no-title` in the ghostty config.
-if [[ $TERM_PROGRAM == ghostty ]]; then
+# Skipped inside Emacs: shells in `emacs -nw` inherit TERM_PROGRAM, but would show the
+# escape codes as text.
+if [[ $TERM_PROGRAM == ghostty && -z $INSIDE_EMACS ]]; then
     task() {
         local bg
         case $1 in

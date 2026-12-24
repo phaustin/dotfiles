@@ -21,8 +21,10 @@ open a new window. Windows that were already open keep their old behavior.
 
 ### `dot_zshrc` (linked from `~/.zshrc`)
 
-Both blocks run only when `TERM_PROGRAM` is `ghostty`, so Emacs shells and other
-terminals are unaffected.
+Both blocks run only when `TERM_PROGRAM` is `ghostty`, so other terminals are
+unaffected. Shells inside `emacs -nw` inherit that variable from Ghostty, so the
+second block also checks that `INSIDE_EMACS` is not set. Without that check, Emacs
+shows the escape codes as text in the prompt.
 
 1. Before oh-my-zsh is sourced:
    - `DISABLE_AUTO_TITLE=true` stops oh-my-zsh from setting titles.

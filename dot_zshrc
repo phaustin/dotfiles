@@ -131,15 +131,32 @@ if [[ $TERM_PROGRAM == ghostty ]]; then
         printf '\e]11;%s\a\e]2;%s\a' "$bg" "${*:-${(%):-%~}}"
     }
 
-    # Runs on every cd, replacing any color set by hand. Add a line per project.
-    __task_auto() {
-        case $PWD/ in
-            "$HOME"/repos/e440_clouds/*) task blue 'e440 clouds' ;;
-            *)                           task off ;;
+    # No color until `pixi shell` is active, then blue with the workspace as title.
+    # Add a line per project for other colors, e.g.  e440) task green 'e440 clouds' ;;
+    __task_show() {
+        case $1 in
+            '') task off ;;
+            *)  task blue "$1" ;;
         esac
     }
+    __task_active() { print -rn -- "${PIXI_PROJECT_NAME:-${PIXI_WORKSPACE_NAME:-}}"; }
+
+    # On every cd, replacing any color set by hand
+    __task_auto() { __task_now=$(__task_active); __task_show "$__task_now"; }
+    # pixi activates after this file is read, so check again at each prompt
+    __task_check() { [[ $(__task_active) == "$__task_now" ]] || __task_auto; }
+    # Leaving `pixi shell`: go back to what the window showed before it
+    __task_leave() {
+        [[ $__task_now == "$__task_before" ]] && return
+        cd -q "$__task_dir" 2>/dev/null   # the folder the outer shell is still in
+        __task_show "$__task_before"
+    }
+
     add-zsh-hook chpwd __task_auto
+    add-zsh-hook precmd __task_check
+    add-zsh-hook zshexit __task_leave
     __task_auto
+    __task_before=$__task_now __task_dir=$PWD
 fi
 
 # --- machine-local / secret settings (not in the repo) ----------------------

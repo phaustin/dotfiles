@@ -1,6 +1,7 @@
 # Claude handoff: distinguishable Ghostty windows
 
-Date: 2026-12-12
+Date: 2026-12-12. Updated 2026-12-24: the color and title now follow the active
+`pixi shell` instead of the current directory.
 
 ## Goal
 
@@ -9,10 +10,8 @@ tint and a fixed title for each window.
 
 ## Status
 
-- The changes are in place but not committed.
-- Tested in zsh: `task` colors, titles and bad-argument handling, automatic
-  coloring on `cd`, and no effect when `TERM_PROGRAM` is not `ghostty`.
-- `ghostty +validate-config` passes (Ghostty 1.4.0).
+- Tested on 2026-12-24 with a real `pixi shell` in a simulated Ghostty terminal:
+  new window, `cd`, entering and leaving the pixi shell, and colors set by hand.
 - Not yet checked by eye in a real Ghostty window.
 
 To load the changes, press `Cmd+Shift+,` in Ghostty to reload its config, then
@@ -30,8 +29,13 @@ terminals are unaffected.
    - `CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1` stops Claude Code from setting them.
 2. After the prompt setup:
    - `task` sets the window's background color and title.
-   - `__task_auto` picks a color from the current directory. It runs at shell
-     startup and on every `cd` (a `chpwd` hook).
+   - `__task_show` picks the color and title for a pixi workspace. With no active
+     workspace it runs `task off`.
+   - `__task_auto` applies it at shell startup and on every `cd` (a `chpwd` hook).
+   - `__task_check` runs before each prompt and applies it again if the active
+     workspace has changed.
+   - `__task_leave` runs when a shell exits, and puts back what the window showed
+     before `pixi shell`.
 
 ### `~/.config/ghostty/config.ghostty` (not in this repo)
 
@@ -46,6 +50,15 @@ There is a second Ghostty config at
 `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty`. It sets
 `macos-option-as-alt` and was not changed. Ghostty loads both files.
 
+## What a window shows
+
+| When | Background | Title |
+|---|---|---|
+| New window, or `cd` to any directory | default | current directory |
+| `pixi shell` | blue | pixi workspace name |
+| `cd` inside the pixi shell | blue | pixi workspace name |
+| `exit` | default | current directory |
+
 ## Usage
 
 ```zsh
@@ -55,34 +68,33 @@ task off                   # default background, directory as title
 ```
 
 - With no title given, the current directory is used.
-- A color set by hand lasts until the next `cd`, when `__task_auto` replaces it.
+- A color set by hand lasts until the next `cd`, or until you enter or leave a
+  pixi shell.
 - The tints assume a dark theme.
 
 ## Adding a project
 
-Only `~/repos/e440_clouds` has a color so far (blue). Directories that match no
-project get `task off`. To add one, put a line above the `*)` line in
-`__task_auto`:
+Every pixi workspace is blue. To give one its own color or title, put a line above
+the `*)` line in `__task_show`, using the workspace's name from its `pixi.toml` or
+`pyproject.toml`:
 
 ```zsh
-"$HOME"/repos/dotfiles/*) task purple dotfiles ;;
+e440) task green 'e440 clouds' ;;
 ```
-
-The pattern also matches the project's top directory, because a `/` is appended
-to `$PWD` before matching.
 
 ## How it works
 
 `task` prints terminal escape sequences: OSC 11 sets the background, OSC 111
 resets it, and OSC 2 sets the title.
 
+The active workspace comes from `PIXI_PROJECT_NAME`. `pixi shell` sets it only after
+the new shell has read `.zshrc`, which is why it is checked again at each prompt.
+
 ## Next steps
 
-- Open a new window in `~/repos/e440_clouds` and confirm that it is blue and
-  titled "e440 clouds".
-- Add lines to `__task_auto` for other projects.
-- Commit `dot_zshrc` and this file. `dot_zprofile` and `emacs_init.el` already had
-  unrelated uncommitted edits, so stage files by name.
+- Open a new window, run `pixi shell` in a project, and confirm that the window turns
+  blue and gets the workspace name as its title.
+- Add lines to `__task_show` for projects that need their own color.
 - Optional: track `config.ghostty` in this repo. A new machine needs its
   `no-title` line for the titles to stick.
 

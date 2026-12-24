@@ -18,7 +18,7 @@ export budget="$HOME/repos/financelib/docs/notebooks"
 export admin="$db/phil_files/admin"
 export books="$db/phil_files/books"
 export rm="$db/phil_files/readmes"
-export or="$HOME/dropbox_link/phil_files/org"
+export or="$db/phil_files/org"
 export fl="$HOME/repos/financelib"
 export bs="$HOME/Library/CloudStorage/Dropbox/statements"
 

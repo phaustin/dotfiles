@@ -72,6 +72,38 @@ task off                   # default background, directory as title
   pixi shell.
 - The tints assume a dark theme.
 
+## Switching projects
+
+Leave one pixi shell before starting another:
+
+```zsh
+exit                      # leave the first project's shell
+cd ~/repos/e440_clouds
+pixi shell
+```
+
+If you `cd` to another project without leaving, the window keeps the first project's
+color and title, because its environment is still active. Plain `python` runs the
+first project's version, while `pixi run python` uses the project you are in. pixi
+says so with a warning:
+
+```
+WARN Using local manifest .../e440_clouds/pyproject.toml rather than
+.../P3-microphysics/pixi.toml from environment variable `PIXI_WORKSPACE_MANIFEST`
+```
+
+To hide the warning and stay in the first shell, use any of these (tested with pixi
+0.84.1):
+
+| Option | Notes |
+|---|---|
+| `pixi -q run ...` | Also hides pixi's other warnings |
+| `pixi run --manifest-path pyproject.toml ...` | Run it from the project's top directory |
+| `unset PIXI_IN_SHELL` | Lasts for the rest of that shell |
+
+Do not put the `unset` in `.zshrc`: the warning is useful when you have forgotten
+which environment is active.
+
 ## Adding a project
 
 Every pixi workspace is blue. To give one its own color or title, put a line above

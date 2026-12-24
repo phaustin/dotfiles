@@ -36,3 +36,9 @@ export itunes="$HOME/Music/iTunes/iTunes Media/TV Shows"
 alias cf='cd "$e340f"'
 alias dockerkill='docker rm -f $(docker ps -a -q)'
 alias sortenv="yq '.dependencies |= sort_by( select(tag == \"!!str\") //  (keys | .[0]) )' < environment.yml | sponge environment.yml"
+
+# List files named claude*.md, including hidden and git-ignored ones, but not
+# the copies in MyST _build folders. Usage: claudemd [folder ...]  (default: ~)
+claudemd() {
+    rg --files -uu -g 'claude*.md' -g '!_build' "${@:-$HOME}" 2>/dev/null
+}

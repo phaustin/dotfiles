@@ -41,13 +41,18 @@
 
 ;; Windows: use PowerShell 7 for M-x shell and make-shell (the default is cmd.exe).
 ;; shell-file-name is left alone, so M-!, grep and compile still use cmdproxy.
-(when (eq system-type 'windows-nt)
-  (let ((pwsh (executable-find "pwsh")))
-    (when pwsh
-      (setq explicit-shell-file-name pwsh)
-      ;; M-x shell takes its arguments from explicit-<program name>-args
-      (set (intern (format "explicit-%s-args" (file-name-nondirectory pwsh)))
-           '("-NoLogo"))
-      ;; pwsh repeats each command it reads; don't show it twice
-      (add-hook 'shell-mode-hook
-                (lambda () (setq-local comint-process-echoes t))))))
+;; pwsh picks its input encoding when it starts, so cmd switches the console to
+;; UTF-8 (65001) first.  Setting it in the PowerShell profile is too late.
+(when (and (eq system-type 'windows-nt) (executable-find "pwsh"))
+  (setq explicit-shell-file-name "cmd.exe"
+        ;; M-x shell takes its arguments from explicit-<program name>-args
+        explicit-cmd.exe-args '("/d" "/c" "chcp 65001 >nul & pwsh -NoLogo"))
+  (add-hook 'shell-mode-hook
+            (lambda ()
+              (let ((proc (get-buffer-process (current-buffer))))
+                (when proc
+                  (set-process-coding-system proc 'utf-8-dos 'utf-8-unix)))
+              ;; pwsh repeats each command it reads; don't show it twice
+              (setq-local comint-process-echoes t)
+              ;; Emacs saves cmd.exe history to ~/.history; pwsh doesn't need it
+              (setq-local comint-input-ring-file-name nil))))

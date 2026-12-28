@@ -15,6 +15,7 @@ This repo is public: keep tokens and other private details out of this file.
 | Emacs | 31.1 in `C:\Program Files\Emacs\emacs-31.1`, on the user PATH in place of 28.2. Loads `emacs_init.el` from this repo. |
 | `emacs_init.el` | Windows only: skips opening `research`, `admin` and `teaching.org`, uses the default browser, finds `rg` on PATH. Mac and Linux behaviour is unchanged. |
 | Org files | `~/gdrive` is a symbolic link to `G:\My Drive`, so `~/gdrive/org` works for `org-gtd`. |
+| Spell check | `aspell` from MSYS2 in `C:\msys64`, not on PATH. `setup-spell.el` points to it on Windows only. |
 | PowerShell | `dot_powershell_profile.ps1`: same prompt as `dot_zshrc`, plus `task` and the blue `pixi shell` window in noctty. `$PROFILE` only loads this file. |
 | git | `~/.gitconfig` includes `dot_gitconfig`, then sets what differs on this PC. Pushes to GitHub use HTTPS and Git Credential Manager. |
 
@@ -182,7 +183,23 @@ pixi config set --global shell.change-ps1 false
 
 The first `git push` over HTTPS opens a browser window to sign in to GitHub.
 
-### 2.8 Check it
+### 2.8 Spell check
+
+Emacs uses `aspell` from MSYS2. In PowerShell:
+
+```powershell
+winget install MSYS2.MSYS2
+C:\msys64\usr\bin\bash.exe -lc "pacman -Sy --needed --noconfirm mingw-w64-ucrt-x86_64-aspell mingw-w64-ucrt-x86_64-aspell-en"
+"teh cat" | C:\msys64\ucrt64\bin\aspell.exe -l en list
+```
+
+The last command should print `teh`. `setup-spell.el` uses the full path to
+`aspell.exe`, so don't add `C:\msys64\ucrt64\bin` to PATH: MSYS2 compilers or Python
+installed there could be picked up instead of the usual ones.
+
+The default English dictionary flags accented words.
+
+### 2.9 Check it
 
 - Start Emacs from the Start menu. `C-h v user-init-file` should show
   `C:/Users/Phil/repos/dotfiles/emacs_init.el`.
@@ -196,8 +213,6 @@ The first `git push` over HTTPS opens a browser window to sign in to GitHub.
 
 - **noctty colors:** the escape codes were tested, but nobody has confirmed here that
   the window changes color.
-- **Spell check:** `aspell` is not installed, so Emacs shows "Error enabling Flyspell
-  mode". Harmless.
 - **Python in Emacs:** `setup-small.el` looks for `bin/ipython`, but conda on Windows
   puts it in `Scripts`. `ruff` was not on PATH either.
 - **Rust in Emacs:** needs `rustup component add rust-analyzer rust-src`.

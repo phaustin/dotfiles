@@ -4,7 +4,12 @@
 ;; The personal dictionary lives in dotfiles so Mac and Linux share it
 ;; (~/.aspell.en.pws is a symlink to it for command-line aspell).
 (require 'flyspell)
-(setq ispell-program-name "aspell")
+;; Windows: aspell comes from MSYS2, whose bin folder is kept off PATH so its
+;; compilers and python don't get mixed up with others.
+(setq ispell-program-name
+      (if (eq system-type 'windows-nt)
+          "C:/msys64/ucrt64/bin/aspell.exe"
+        "aspell"))
 (setq ispell-personal-dictionary "~/repos/dotfiles/aspell.en.pws")
 
 (add-hook 'text-mode-hook #'flyspell-mode)      ; also covers markdown/org

@@ -501,6 +501,9 @@
   :ensure t
   :commands (math-preview-at-point math-preview-all math-preview-clear-all))
 
+;;https://youtu.be/pSvsAutseO0?si=MJarLYFphpCbr2QH
+(setq ediff-window-setup-function 'ediff-setup-windows-plain)
+(setq ediff-split-window-function 'split-window-horizontally)
 
 (use-package org-gtd
   :ensure t
@@ -565,6 +568,7 @@
      (setq org-map-continue-from (org-element-property :begin (org-element-at-point))))
 
    "/DONE" 'tree))
+
 
 (with-eval-after-load 'org-gtd
             (defun my-org-gtd-active-projects ()

@@ -39,3 +39,15 @@
 ;; 
 
 
+;; Windows: use PowerShell 7 for M-x shell and make-shell (the default is cmd.exe).
+;; shell-file-name is left alone, so M-!, grep and compile still use cmdproxy.
+(when (eq system-type 'windows-nt)
+  (let ((pwsh (executable-find "pwsh")))
+    (when pwsh
+      (setq explicit-shell-file-name pwsh)
+      ;; M-x shell takes its arguments from explicit-<program name>-args
+      (set (intern (format "explicit-%s-args" (file-name-nondirectory pwsh)))
+           '("-NoLogo"))
+      ;; pwsh repeats each command it reads; don't show it twice
+      (add-hook 'shell-mode-hook
+                (lambda () (setq-local comint-process-echoes t))))))

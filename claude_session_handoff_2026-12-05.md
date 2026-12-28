@@ -126,3 +126,52 @@ Known sandbox side effects seen this session:
   (`pixi remove gh`, then `pixi install`). It is no longer installed anywhere
   on PATH. If needed again: `brew install gh` or `pixi global install gh`,
   then `gh auth login` (the saved token is invalid).
+
+---
+
+## Revoking a GitHub token (added 2026-12-28)
+
+Keep tokens out of this repo: git pushes don't need one in `dot_gitconfig`.
+Deleting a token from a file doesn't remove it from the git history, so revoke it
+on GitHub. It could be in any of three places:
+
+1. **Personal access tokens**: https://github.com/settings/tokens
+   (Settings > Developer settings > Personal access tokens > Tokens (classic)).
+   Click **Delete** next to each one that isn't needed, especially old or unused ones.
+2. **Fine-grained tokens**: https://github.com/settings/personal-access-tokens.
+   Delete the ones that aren't needed.
+3. **OAuth apps**: https://github.com/settings/applications, then
+   **Authorized OAuth Apps**. Open the app and click **Revoke access**. Keep
+   *Git Credential Manager* (pushes from Windows use it) and *GitHub CLI* (`gh`);
+   if one is revoked by mistake, just sign in again.
+
+GitHub doesn't show token values. To check whether a token still works, run this in
+zsh, in an ordinary terminal window (not with `!` in Claude Code), and paste the token
+at the prompt. It isn't displayed or saved in the history:
+
+```zsh
+read -rs 't?token: '; echo " ${#t} characters"; printf 'Authorization: token %s' "$t" | curl -s -o /dev/null -w '%{http_code}\n' -H @- 'https://api.github.com/user' ; unset t
+```
+
+- Keep it on one line. If several lines are pasted, `read` can take the next one as
+  the token.
+- Keep the quotes around the address. Without them, oh-my-zsh's paste handling can
+  change the `;` after it, and `curl` prints several numbers (`404`, `000`, `000`).
+- bash needs `read -rsp 'token: ' t` instead. In zsh, that fails with
+  `-p: no coprocess`, and the empty token then gives a misleading `401`.
+- Check the character count: old tokens and `ghp_` tokens have 40, and
+  `github_pat_` tokens are much longer. A partial paste also gives `401`.
+
+What the result means:
+
+- `401`: the token is dead, nothing to revoke.
+- `200`: it still works. Delete tokens or revoke apps until this changes to `401`, and
+  check https://github.com/settings/security-log for activity you don't recognize.
+
+### Result, 2026-12-28
+
+The token that had been in `dot_gitconfig` since 2015 returned `401`, so it is dead
+and there is nothing to revoke. Its two lines (`oauth-token` and `token`) were removed
+from `~/.gitconfig` on the Mac and from `dot_gitconfig` on the `windows` and `main`
+branches. They are still in `dot_gitconfig` on `rail`, `linux`, `working2024` and `n7`,
+and in the git history. The history wasn't rewritten, because the token no longer works.

@@ -61,8 +61,6 @@
 
 [github]
         user = phaustin
-        oauth-token = e129c84b8fdeaf4fbf24bdc67c3a9806b932c037
-        token = e129c84b8fdeaf4fbf24bdc67c3a9806b932c037
         
 [filter "lfs"]
 	clean = git-lfs clean -- %f

@@ -176,9 +176,11 @@
 
 
 ;;(gtd)
-(research)
-(admin)
-(teaching)
+;; research, admin and teaching.org aren't in the Google Drive org folder on Windows
+(unless (eq system-type 'windows-nt)
+  (research)
+  (admin)
+  (teaching))
 ;; (personal)
 ;; (refile)
 ;; (tasks)
@@ -392,6 +394,10 @@
    (setq browse-url-browser-function 'browse-url-generic
       browse-url-generic-program "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"))
 
+;; Windows: use the default browser
+(when (eq system-type 'windows-nt)
+  (setq browse-url-browser-function 'browse-url-default-browser))
+
 
 (global-set-key "\C-xw" 'browse-url)
 
@@ -460,7 +466,9 @@
 (setq TeX-view-program-selection `((output-pdf "xpdf")))
 
 (setq homedir (expand-file-name "~"))
-(setq rg-executable  (format "%s/.cargo/bin/rg" homedir))
+(setq rg-executable (if (eq system-type 'windows-nt)
+                        (executable-find "rg")
+                      (format "%s/.cargo/bin/rg" homedir)))
 (rg-enable-default-bindings)
 
 (with-eval-after-load 'markdown-mode

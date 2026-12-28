@@ -41,12 +41,12 @@
 
 ;; Windows: use PowerShell 7 for M-x shell and make-shell (the default is cmd.exe).
 ;; shell-file-name is left alone, so M-!, grep and compile still use cmdproxy.
-;; pwsh picks its input encoding when it starts, so cmd switches the console to
+;; pwsh picks its input encoding when it starts, so cmdproxy switches the console to
 ;; UTF-8 (65001) first.  Setting it in the PowerShell profile is too late.
 (when (and (eq system-type 'windows-nt) (executable-find "pwsh"))
-  (setq explicit-shell-file-name "cmd.exe"
+  (setq explicit-shell-file-name (expand-file-name "cmdproxy.exe" exec-directory)
         ;; M-x shell takes its arguments from explicit-<program name>-args
-        explicit-cmd.exe-args '("/d" "/c" "chcp 65001 >nul & pwsh -NoLogo"))
+        explicit-cmdproxy.exe-args '("-c" "chcp 65001 >nul & pwsh -NoLogo"))
   (add-hook 'shell-mode-hook
             (lambda ()
               (let ((proc (get-buffer-process (current-buffer))))
@@ -54,5 +54,5 @@
                   (set-process-coding-system proc 'utf-8-dos 'utf-8-unix)))
               ;; pwsh repeats each command it reads; don't show it twice
               (setq-local comint-process-echoes t)
-              ;; Emacs saves cmd.exe history to ~/.history; pwsh doesn't need it
+              ;; Emacs saves cmdproxy history to ~/.history; pwsh doesn't need it
               (setq-local comint-input-ring-file-name nil))))

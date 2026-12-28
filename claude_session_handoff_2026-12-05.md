@@ -126,3 +126,32 @@ Known sandbox side effects seen this session:
   (`pixi remove gh`, then `pixi install`). It is no longer installed anywhere
   on PATH. If needed again: `brew install gh` or `pixi global install gh`,
   then `gh auth login` (the saved token is invalid).
+
+---
+
+## Revoking a GitHub token (added 2026-12-28)
+
+Keep tokens out of this repo: git pushes don't need one in `dot_gitconfig`.
+Deleting a token from a file doesn't remove it from the git history, so revoke it
+on GitHub. It could be in either of two places:
+
+1. **Personal access tokens**: https://github.com/settings/tokens
+   (Settings > Developer settings > Personal access tokens > Tokens (classic)).
+   Click **Delete** next to each one that isn't needed, especially old or unused ones.
+2. **OAuth apps**: https://github.com/settings/applications, then
+   **Authorized OAuth Apps**. Open the app and click **Revoke access**. Keep
+   *Git Credential Manager* (pushes from Windows use it) and *GitHub CLI* (`gh`);
+   if one is revoked by mistake, just sign in again.
+
+GitHub doesn't show token values. To check whether a token still works, run this in
+bash and paste the token at the prompt (it isn't displayed or saved in the history):
+
+```bash
+read -rsp 'token: ' t; echo
+curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: token $t" https://api.github.com/user
+unset t
+```
+
+- `401`: the token is dead, nothing to revoke.
+- `200`: it still works. Delete tokens or revoke apps until this changes to `401`, and
+  check https://github.com/settings/security-log for activity you don't recognize.
